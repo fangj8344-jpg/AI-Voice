@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "env_templates": {
+    "env-vc-onnx": {
+      "display_name": "语音转换推理环境",
+      "python": "3.12",
+      "packages": [
+        "numpy>=1.26.0",
+        "soundfile>=0.12.1",
+        "onnxruntime-directml>=1.17.0"
+      ]
+    },
+    "env-asr-onnx": {
+      "display_name": "语音识别环境",
+      "python": "3.12",
+      "packages": [
+        "numpy>=1.26.0",
+        "soundfile>=0.12.1",
+        "onnxruntime-directml>=1.17.0"
+      ]
+    },
+    "env-denoise": {
+      "display_name": "降噪环境（内置）",
+      "python": "3.12",
+      "packages": [],
+      "builtin": true
+    }
+  },
+  "models": [
+    {
+      "id": "rnnoise",
+      "name": "本地降噪（noisereduce）",
+      "type": "DENOISE",
+      "size_hint": "< 20MB",
+      "vram_hint": "CPU",
+      "backend": ["CPU"],
+      "recommend": "推荐",
+      "env_template": "env-denoise",
+      "description": "录音降噪默认引擎，压低环境底噪，保留人声。",
+      "download": [],
+      "ready_marker": "READY",
+      "enabled": true
+    },
+    {
+      "id": "rvc-onnx-baseline",
+      "name": "RVC 语音转换（ONNX 推理包）",
+      "type": "VC",
+      "size_hint": "约 50–200MB",
+      "vram_hint": "2–4GB / DirectML",
+      "backend": ["DirectML", "CPU"],
+      "recommend": "推荐",
+      "env_template": "env-vc-onnx",
+      "description": "主路径：麦克风音频转目标音色。首版提供流水线与示例权重占位，支持本地导入 .onnx。",
+      "download": [
+        {
+          "url": "local:assets/probe.onnx",
+          "filename": "pipeline_probe.onnx",
+          "sha256": null,
+          "note": "DirectML 可用性探针模型；真正的 RVC 音色请用「本地导入」"
+        }
+      ],
+      "ready_marker": "pipeline_probe.onnx",
+      "supports_local_import": true,
+      "enabled": true
+    },
+    {
+      "id": "hubert-onnx",
+      "name": "HuBERT 特征提取（占位包）",
+      "type": "VC",
+      "size_hint": "100–400MB",
+      "vram_hint": "2GB / DirectML",
+      "backend": ["DirectML", "CPU"],
+      "recommend": "推荐",
+      "env_template": "env-vc-onnx",
+      "description": "RVC 流水线常用特征提取组件。当前提供环境就绪检测，权重可本地导入。",
+      "download": [],
+      "ready_marker": "READY",
+      "supports_local_import": true,
+      "enabled": true
+    },
+    {
+      "id": "whisper-base-onnx",
+      "name": "Whisper Base（ASR / ONNX）",
+      "type": "ASR",
+      "size_hint": "150–300MB",
+      "vram_hint": "2–3GB / DirectML",
+      "backend": ["DirectML", "CPU"],
+      "recommend": "可尝试",
+      "env_template": "env-vc-onnx",
+      "description": "语音转文字。首版安装环境并做后端自检；完整 Whisper ONNX 权重可后续接入。",
+      "download": [
+        {
+          "url": "local:assets/probe.onnx",
+          "filename": "backend_probe.onnx",
+          "sha256": null
+        }
+      ],
+      "ready_marker": "backend_probe.onnx",
+      "enabled": true
+    },
+    {
+      "id": "whisper-small-onnx",
+      "name": "Whisper Small（ASR / ONNX）",
+      "type": "ASR",
+      "size_hint": "约 500MB",
+      "vram_hint": "3–4GB / DirectML",
+      "backend": ["DirectML", "CPU"],
+      "recommend": "可尝试",
+      "env_template": "env-vc-onnx",
+      "description": "比 Base 更准、更慢。5600 + 6600LE 可尝试。",
+      "download": [
+        {
+          "url": "local:assets/probe.onnx",
+          "filename": "backend_probe.onnx",
+          "sha256": null
+        }
+      ],
+      "ready_marker": "backend_probe.onnx",
+      "enabled": true
+    },
+    {
+      "id": "tts-light-onnx",
+      "name": "轻量 TTS（占位）",
+      "type": "TTS",
+      "size_hint": "50–300MB",
+      "vram_hint": "CPU / DirectML",
+      "backend": ["CPU", "DirectML"],
+      "recommend": "可尝试",
+      "env_template": "env-vc-onnx",
+      "description": "文字转语音扩展位。当前安装环境后标记就绪，推理以占位合成为主。",
+      "download": [],
+      "ready_marker": "READY",
+      "enabled": true
+    },
+    {
+      "id": "rvc-full-train-cuda-only",
+      "name": "RVC 完整训练套件（CUDA）",
+      "type": "VC",
+      "size_hint": "数 GB",
+      "vram_hint": "CUDA only",
+      "backend": ["CUDA"],
+      "recommend": "不推荐",
+      "env_template": "env-vc-onnx",
+      "description": "需要 NVIDIA CUDA。当前 GPU 为 AMD，列表灰显，不可下载。",
+      "download": [],
+      "ready_marker": "READY",
+      "enabled": false,
+      "disabled_reason": "当前 GPU 为 AMD，完整 CUDA 训练不可用"
+    }
+  ]
+}
